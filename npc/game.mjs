@@ -18,9 +18,13 @@ let c = parseCard(await (await fetch(asset('./blacksmith.json'))).text()),
   seq = 0;
 const waiting = new Map();
 window.GrailNPC = Object.freeze({
-  attach(fn, modes, current) {
+  attach(fn, modes, current, views) {
     handler = fn;
     $('forge').disabled = false;
+    const blackHole = $('black-hole');
+    if (blackHole) blackHole.disabled = !views || !JSON.parse(views).includes('black-hole');
+    // Wait for Godot to return from its attach callback before issuing a command.
+    if (location.hash === '#black-hole') setTimeout(followSceneLink, 0);
     if (!picker) return false;
     if (!modes) {
       picker.replaceChildren(new Option('Unavailable in this build'));
@@ -83,15 +87,29 @@ async function view(name) {
   if (!s.ok) throw Error('View refused');
   const forge = s.view === 'forge';
   $('drawer').hidden = !forge;
-  $('board').setAttribute('aria-pressed', String(!forge));
-  $('forge').setAttribute('aria-pressed', String(forge));
+  for (const tab of document.querySelectorAll('nav[aria-label="Scenes"] button')) {
+    tab.setAttribute('aria-pressed', String(tab.id === s.view));
+  }
+  if (picker) picker.closest('label').hidden = s.view === 'black-hole';
+  if (s.view === 'black-hole' || location.hash === '#black-hole') {
+    const url = new URL(location.href);
+    url.hash = s.view === 'black-hole' ? 'black-hole' : '';
+    history.replaceState(null, '', url);
+  }
   $('who').textContent = c.name;
   $('witness').textContent = s.beacon ? 'The camp beacon is lit.' : 'The camp beacon is dark.';
   chat.item(s);
 }
 function showError(e) {
-  $('note').textContent = e.message;
+  ($('shader-error') || $('note')).textContent = e.message;
 }
+function followSceneLink() {
+  const tab = $('black-hole');
+  if (!handler || !tab || tab.disabled) return;
+  if (location.hash === '#black-hole') view('black-hole').catch(showError);
+  else if (!location.hash && tab.getAttribute('aria-pressed') === 'true') view('board').catch(showError);
+}
+window.addEventListener('hashchange', followSceneLink);
 picker?.addEventListener('change', async ({ target }) => {
   target.disabled = true;
   $('shader-error').textContent = '';
@@ -110,6 +128,7 @@ $('board').onclick = () => {
   if (handler) view('board').catch(showError);
 };
 $('forge').onclick = () => view('forge').catch(showError);
+$('black-hole')?.addEventListener('click', () => view('black-hole').catch(showError));
 $('import').onchange = async (e) => {
   try {
     const next = parseCard(await readCardFile(e.target.files[0]));
