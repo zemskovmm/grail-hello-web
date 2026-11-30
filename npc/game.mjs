@@ -3,6 +3,7 @@ import { mount, readCardFile } from './panel.mjs';
 const $ = (id) => document.getElementById(id),
   asset = (n) => new URL(n, import.meta.url);
 const picker = $('shader');
+const linkedViews = ['black-hole', 'field'];
 const catalog = await (await fetch(asset('./models.json'))).json();
 const first = 'lfm-1.2b';
 const models = [
@@ -21,10 +22,10 @@ window.GrailNPC = Object.freeze({
   attach(fn, modes, current, views) {
     handler = fn;
     $('forge').disabled = false;
-    const blackHole = $('black-hole');
-    if (blackHole) blackHole.disabled = !views || !JSON.parse(views).includes('black-hole');
+    const available = views ? JSON.parse(views) : [];
+    for (const id of linkedViews) if ($(id)) $(id).disabled = !available.includes(id);
     // Wait for Godot to return from its attach callback before issuing a command.
-    if (location.hash === '#black-hole') setTimeout(followSceneLink, 0);
+    if (linkedViews.includes(location.hash.slice(1))) setTimeout(followSceneLink, 0);
     if (!picker) return false;
     if (!modes) {
       picker.replaceChildren(new Option('Unavailable in this build'));
@@ -87,13 +88,15 @@ async function view(name) {
   if (!s.ok) throw Error('View refused');
   const forge = s.view === 'forge';
   $('drawer').hidden = !forge;
+  $('game').parentElement.classList.toggle('field-view', s.view === 'field');
+  if ($('field-credit')) $('field-credit').hidden = s.view !== 'field';
   for (const tab of document.querySelectorAll('nav[aria-label="Scenes"] button')) {
     tab.setAttribute('aria-pressed', String(tab.id === s.view));
   }
-  if (picker) picker.closest('label').hidden = s.view === 'black-hole';
-  if (s.view === 'black-hole' || location.hash === '#black-hole') {
+  if (picker) picker.closest('label').hidden = s.view !== 'board' && !forge;
+  if (linkedViews.includes(s.view) || linkedViews.includes(location.hash.slice(1))) {
     const url = new URL(location.href);
-    url.hash = s.view === 'black-hole' ? 'black-hole' : '';
+    url.hash = linkedViews.includes(s.view) ? s.view : '';
     history.replaceState(null, '', url);
   }
   $('who').textContent = c.name;
@@ -104,10 +107,10 @@ function showError(e) {
   ($('shader-error') || $('note')).textContent = e.message;
 }
 function followSceneLink() {
-  const tab = $('black-hole');
-  if (!handler || !tab || tab.disabled) return;
-  if (location.hash === '#black-hole') view('black-hole').catch(showError);
-  else if (!location.hash && tab.getAttribute('aria-pressed') === 'true') view('board').catch(showError);
+  if (!handler) return;
+  const id = location.hash.slice(1);
+  if (linkedViews.includes(id) && $(id) && !$(id).disabled) view(id).catch(showError);
+  else if (!id && linkedViews.some((key) => $(key)?.getAttribute('aria-pressed') === 'true')) view('board').catch(showError);
 }
 window.addEventListener('hashchange', followSceneLink);
 picker?.addEventListener('change', async ({ target }) => {
@@ -128,7 +131,7 @@ $('board').onclick = () => {
   if (handler) view('board').catch(showError);
 };
 $('forge').onclick = () => view('forge').catch(showError);
-$('black-hole')?.addEventListener('click', () => view('black-hole').catch(showError));
+for (const id of linkedViews) $(id)?.addEventListener('click', () => view(id).catch(showError));
 $('import').onchange = async (e) => {
   try {
     const next = parseCard(await readCardFile(e.target.files[0]));

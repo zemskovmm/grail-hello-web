@@ -1,0 +1,8 @@
+Briar Vault — character sheet credits
+
+This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+Changes: SRD labels and character-sheet fields are presented as independently editable integer ratings from 0 to 100. This prototype does not implement the complete tabletop rules and does not reproduce the original rules prose or sheet artwork.
+
+Mercenary attributes, trades, experience and tactical status fields were cross-checked against the Jagged Alliance 2 English manual (1999), pp. 12–17, 35:
+https://cdn.akamai.steamstatic.com/steam/apps/545210/manuals/JA2_Manual_English.pdf

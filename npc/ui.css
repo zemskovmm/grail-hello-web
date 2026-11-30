@@ -31,6 +31,7 @@ nav {
 }
 .game-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 12px; }
 .game-toolbar nav, .shader-picker { margin: 0; }
+.game-toolbar nav { flex-wrap: wrap; }
 .shader-picker { display: inline-flex; align-items: center; gap: 7px; color: #bacdc2; }
 .shader-picker select { min-height: 40px; color: #e0eee6; }
 #shader-error { color: #ffd485; }
@@ -89,6 +90,13 @@ iframe {
   width: min(100%, 500px);
   aspect-ratio: 500/460;
   border: 0;
+}
+.cols.field-view { display: block; }
+.field-view #game { width: 100%; aspect-ratio: 16/9; }
+#field-credit { display: block; margin-top: 6px; }
+#field-credit a { color: #b6c4bf; }
+@media (max-width: 600px) {
+  .field-view #game { aspect-ratio: 1/1.08; }
 }
 pre {
   white-space: pre-wrap;
