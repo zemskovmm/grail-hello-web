@@ -93,10 +93,13 @@ iframe {
 }
 .cols.field-view { display: block; }
 .field-view #game { width: 100%; aspect-ratio: 16/9; }
+.cols.skirmish-view { display: block; }
+.skirmish-view #game { width: 100%; aspect-ratio: 1.6; }
 #field-credit { display: block; margin-top: 6px; }
 #field-credit a { color: #b6c4bf; }
 @media (max-width: 600px) {
   .field-view #game { aspect-ratio: 1/1.08; }
+  .skirmish-view #game { aspect-ratio: 400/710; }
 }
 pre {
   white-space: pre-wrap;
