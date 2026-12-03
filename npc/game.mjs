@@ -3,7 +3,7 @@ import { mount, readCardFile } from './panel.mjs';
 const $ = (id) => document.getElementById(id),
   asset = (n) => new URL(n, import.meta.url);
 const picker = $('shader');
-const linkedViews = ['black-hole', 'field', 'skirmish'];
+const linkedViews = ['black-hole', 'field', 'skirmish', 'guide'];
 const catalog = await (await fetch(asset('./models.json'))).json();
 const first = 'lfm-1.2b';
 const models = [
@@ -41,7 +41,7 @@ window.GrailNPC = Object.freeze({
     waiting.get(s.rid)?.(s);
   },
   requestView(name) {
-    if (name === 'skirmish') setTimeout(() => view(name).catch(showError), 0);
+    if (name === 'skirmish' || name === 'guide') setTimeout(() => view(name).catch(showError), 0);
   },
 });
 function op(x) {
@@ -92,7 +92,7 @@ async function view(name) {
   const forge = s.view === 'forge';
   $('drawer').hidden = !forge;
   $('game').parentElement.classList.toggle('field-view', s.view === 'field');
-  $('game').parentElement.classList.toggle('skirmish-view', s.view === 'skirmish');
+  $('game').parentElement.classList.toggle('skirmish-view', s.view === 'skirmish' || s.view === 'guide');
   if ($('field-credit')) $('field-credit').hidden = s.view !== 'field';
   for (const tab of document.querySelectorAll('nav[aria-label="Scenes"] button')) {
     tab.setAttribute('aria-pressed', String(tab.id === s.view));
